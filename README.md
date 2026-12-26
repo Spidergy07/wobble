@@ -6,7 +6,7 @@ Built from zero at ETHChiangmai & Longevity Hackathon 2026, 26 to 27 December, b
 
 ## Try it
 
-Open the site on a phone, stand beside a wall and tap **Start the check**. It takes about 90 seconds. On a computer, add `?sim=1` to see the flow with a simulated sensor, which is labelled on every screen.
+Open **https://wobble-check.vercel.app** on a phone, stand beside a wall and tap **Start the check**. It takes about 90 seconds. On a computer, add `?sim=1` to see the flow with a simulated sensor, which is labelled on every screen.
 
 ## Why
 
@@ -31,6 +31,8 @@ The logic is in `core.js` and the tests in `core.test.js`.
 ## When Wobble is wrong, it pays
 
 A health app usually says "for information only" and leaves you with its mistakes. Wobble puts money behind one narrow promise: **if your raised foot touches the floor between second 3 and second 15 and Wobble doesn't notice, it pays you.** The money sits in a contract, `court/src/OwnUp.sol`.
+
+It is live on Gnosis with 2.45 xDAI locked: [contract](https://gnosisscan.io/address/0xfdc0dbcf9241cade5da6a8f835843137354f9982), [case file the jurors read](https://cdn.kleros.link/ipfs/QmXEvRu7dTL5e6eqf7M5sCixbVR1rd81JogRJkmPh2DRML), [every report and ruling](https://wobble-check.vercel.app/court.html). The court is the real Kleros one, court 21 with three jurors.
 
 1. On the result screen you mark the moment, agree to publish that round, and send the recording with a small stake.
 2. Wobble's agent (`agent.js`, `review.js`) looks again with a different test, compared with your own movement. It pays, or rejects with a reason, with nobody at a keyboard. No answer within an hour counts as yes.

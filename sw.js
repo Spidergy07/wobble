@@ -1,6 +1,6 @@
 // Network first, saved copy when offline, so venue Wi-Fi can fail during a demo.
 import { LINES } from './lines.js';
-const BOX = 'wobble-2';
+const BOX = 'wobble-3';
 const FILES = ['./', 'style.css', 'app.js', 'core.js', 'voice.js', 'lines.js', 'chain.js', 'chain.config.js', 'review.js', 'fonts/familjen.woff2', 'icon.svg', 'qr.svg', 'manifest.webmanifest'];
 self.addEventListener('install', e => e.waitUntil(caches.open(BOX).then(async c => {
   await c.addAll(FILES);
