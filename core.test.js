@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { scoreRound, compare, sevens, jolts, secondLook, pack, unpack, G } from './core.js';
-import { review } from './review.js';
+import { review, bytesOf } from './review.js';
 
 // A body tilting as a slow sine of `deg` degrees, phone held at any fixed angle to the chest.
 function body(deg, { hz = 0.4, seconds = 15, rate = 60, pitch = 0, tremor = 0 } = {}) {
@@ -59,4 +59,10 @@ test('the agent admits a real miss and rejects the rest with a reason', () => {
   for (const [e, same] of [[file(body(1)), true], [file(landing(8, 1.6)), false], ['not json', true], [file([]), true], ['{}', true], [file(landing(8, 1.6), { simulated: true }), true], ['null', true]]) {
     const r = review(e, same); assert.equal(r.admit, false); assert.ok(r.reason.length > 20);
   }
+});
+test('a copied recording is refused even with bytes added or numbers changed', () => {
+  const real = file(landing(8, 1.6)), old = [bytesOf(real)], longer = JSON.parse(real); longer.recording = btoa(atob(longer.recording) + 'x');
+  assert.equal(review(JSON.stringify(longer), true).admit, false);
+  const nudged = file(landing(8, 1.6).map((p, i) => i % 9 ? p : { ...p, y: p.y + .01 }));
+  assert.match(review(nudged, true, false, old).reason, /copy/); assert.equal(review(file(landing(8, 1.7, 1.3)), true, false, old).admit, true);
 });

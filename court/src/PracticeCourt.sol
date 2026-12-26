@@ -14,6 +14,8 @@ contract PracticeCourt {
 
     function createDispute(uint256, bytes calldata) external payable returns (uint256 id) {
         require(msg.value == FEE, "Wrong fee");
+        (bool ok,) = judge.call{value: msg.value}("");   // practice money goes round again
+        require(ok, "Judge refused the fee");
         id = disputes.length;
         disputes.push(IArbitrable(msg.sender));
     }

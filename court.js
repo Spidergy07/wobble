@@ -67,7 +67,7 @@ function article(r, { promise, fee }) {
   return box;
 }
 
-let shown = '', timer;
+let shown = '', waits = 0, timer;
 async function draw() {
   clearTimeout(timer);
   let file;
@@ -85,6 +85,8 @@ async function draw() {
     if (!shown && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     shown = print;
   }
+  waits = reports.some(r => r.status === 'open') ? waits + 1 : 0;
+  if (waits && waits % 5 === 0) ring({}).catch(() => {});   // about 20 seconds without an answer: whoever is looking wakes the agent again
   timer = setTimeout(draw, reports.some(r => r.status !== 'closed') ? 4000 : 20000);
 }
 

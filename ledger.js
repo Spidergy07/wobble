@@ -8,7 +8,7 @@ export const abi = parseAbi([
   'function live(uint256) view returns (bool)', 'function courtFee() view returns (uint256)', 'function COURT() view returns (address)', 'function promiseCount() view returns (uint256)',
   'function makePromise(string caseFile, uint256 bounty, uint256 stake) payable returns (uint256)',
   'function report(uint256 promiseID, bytes32 recording, string evidence) payable returns (uint256)',
-  'function admit(uint256 reportID)', 'function reject(uint256 reportID, string reason)',
+  'function admit(uint256 reportID)', 'function topUp(uint256 id) payable', 'function reject(uint256 reportID, string reason)',
   'function goToCourt(uint256 reportID) payable returns (uint256)', 'function submitEvidence(uint256 reportID, string evidence)',
   'event Evidence(address indexed _arbitrator, uint256 indexed _evidenceGroupID, address indexed _party, string _evidence)',
   'event Dispute(address indexed _arbitrator, uint256 indexed _disputeID, uint256 _metaEvidenceID, uint256 _evidenceGroupID)',

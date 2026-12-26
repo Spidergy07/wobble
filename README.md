@@ -56,7 +56,7 @@ cd .. && node --test court/path.test.mjs                            # report, an
 ## Limits
 
 - The contract is a hackathon prototype and has not been audited. The first ruling is final.
-- Someone could fake a recording. The stake and the jurors are the defence, and a video helps them.
+- Someone could fake a recording. The agent refuses copies and, on real money, pays at most three reports a day on a recording alone. After that it takes a video and the jurors.
 - The agent's second look uses thresholds we set by hand.
 
 - Prototype, not validated, not a medical device. It does not diagnose, or predict falls or lifespan.

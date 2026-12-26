@@ -169,7 +169,9 @@ contract OwnUp {
     }
 
     function submitEvidence(uint256 reportID, string calldata evidence) external {
-        require(reports[reportID].status != Status.Closed && reports[reportID].status != Status.None, "Closed");
+        Report storage r = reports[reportID];
+        require(r.status != Status.Closed, "Closed");
+        require(msg.sender == r.reporter || msg.sender == promises[r.promiseID].agent, "Not your case");   // strangers could bury it in noise
         emit Evidence(COURT, reportID, msg.sender, evidence);
     }
 

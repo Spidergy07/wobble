@@ -19,7 +19,7 @@ before(async () => {
 });
 after(() => { anvil.kill(); writeFileSync(CONFIG, kept); });
 
-const round = size => Array.from({ length: 900 }, (_, i) => { const t = i / 60; return { t, x: .2 * Math.sin(2.5 * t), y: G, z: size * Math.exp(-(((t - 8) / .05) ** 2)) }; });
+const round = size => Array.from({ length: 900 }, (_, i) => { const t = i / 60; const noise = () => (Math.random() - .5) / 50; return { t, x: .2 * Math.sin(2.5 * t) + noise(), y: G + noise(), z: size * Math.exp(-(((t - 8) / .05) ** 2)) }; });
 async function person() {
   const key = generatePrivateKey(), chain = open(config, key), run = ask => agent(config, KEY, ask);
   assert.deepEqual(await run({ drip: chain.account.address }), { sent: true });
@@ -49,6 +49,19 @@ test('a new promise switches it back on, and the court can also side with Wobble
   const { _disputeID } = eventIn(await p.send('goToCourt', [id], await p.ask('courtFee')), 'Dispute');
   await p.run({ rule: [Number(_disputeID), 2] });
   const f = await p.file(); assert.equal(f.live, true); assert.equal(f.promise.won, 1); assert.equal(f.reports.length, 1);
+});
+test('on real money only three recordings a day are paid without jurors', async () => {
+  const p = await person(), before = (await p.file()).promise.bond, seen = [];
+  for (let i = 0; i < 4; i++) {
+    const bytes = pack(round(1.6));
+    if (await p.purse() < parseEther('0.0025')) await p.run({ drip: p.account.address });
+    await p.send('report', [BigInt(config.promise), hash(bytes), JSON.stringify({ mark: 8, recording: btoa(String.fromCharCode(...bytes)) })], parseEther('0.001'));
+    seen.push((await agent({ ...config, practice: false }, KEY, {})).answered[0].admit);
+  }
+  assert.deepEqual(seen, [true, true, true, false]); assert.equal((await p.file()).promise.bond, before);
+});
+test('a stranger cannot add evidence to a case', async () => {
+  const p = await person(), stranger = await person(), id = await p.tell(0.3); await assert.rejects(stranger.send('submitEvidence', [id, 'noise']), /Not your case/); await p.run({});
 });
 test('the practice shortcuts do not exist on the real court', async () => {
   for (const ask of [{ drip: '0x70997970C51812dc3A010C7d01b50e0d17dc79C8' }, { rule: [0, 1] }]) await assert.rejects(agent({ ...config, practice: false }, KEY, ask), /No/);
