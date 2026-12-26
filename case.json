@@ -1,0 +1,14 @@
+{
+  "title": "Did Wobble miss a foot coming down?",
+  "description": "Wobble is a phone app that measures how steadily a person stands on one leg. Each round lasts 15 seconds and the first 3 seconds are not scored. Wobble listens to the phone's motion sensor and promises to notice when the raised foot touches the floor.\n\n**The promise:** if the raised foot touches the floor between second 3 and second 15 of a round, and Wobble lets the round run to the end as if it had not, Wobble pays the person who shows it.\n\n**What you have:** the motion recording of the round, a chart of it, the second at which the person says the foot came down, and Wobble's answer. The person may add a video that shows the foot and the phone screen. The screen shows a check number that must match the one in the report.\n\n**Who has to show it:** the person who reports. If the recording and the evidence do not show that the foot touched the floor, answer No.\n\nAny touch of the floor counts, however light. Losing balance without touching the floor does not count.",
+  "question": "Did the person's raised foot touch the floor between second 3 and second 15 of the reported round, while Wobble recorded no step?",
+  "rulingOptions": {
+    "type": "single-select",
+    "titles": ["Yes, Wobble missed it", "No, or it was not shown"],
+    "descriptions": [
+      "The foot touched the floor and Wobble missed it. The person gets the bounty, their stake and the court fee from Wobble's bond, and Wobble switches its step detection off.",
+      "The foot did not touch the floor, or the evidence does not show it. Wobble keeps the person's stake and its step detection stays on."
+    ]
+  },
+  "category": "AI health tools"
+}

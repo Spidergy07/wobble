@@ -1,6 +1,8 @@
-import { SETTLE, MEASURE, STEP_JOLT, scoreRound, compare, sevens } from './core.js';
+import { SETTLE, MEASURE, footWatch, scoreRound, compare, sevens } from './core.js';
 import { STARTS } from './lines.js';
 import { unlock, say, hush, beep } from './voice.js';
+import { config, standing } from './chain.js';
+import { ROUNDS } from './review.js';
 
 const $ = id => document.getElementById(id);
 const wait = s => new Promise(r => setTimeout(r, s * 1000));
@@ -71,6 +73,7 @@ addEventListener('resize', size);
 
 /* ---- one round ---- */
 let current = 0, footDown = null;   // each check gets its own number, so a stopped one can't carry on
+let listening = !config;            // step detection only runs while the promise behind it stands
 async function round(id, task, hint, line, sway) {
   $('task').textContent = task; $('hint').textContent = hint; $('clock').textContent = '';
   await say(line);
@@ -80,10 +83,10 @@ async function round(id, task, hint, line, sway) {
   $('stepped').hidden = false;
   simSway = sway;
   const start = performance.now() / 1000, total = SETTLE + MEASURE, samples = [];
-  let slow = null, peak = 0;
-  let tick;
+  const watch = footWatch();
+  let peak = 0, tick, endedBy = 'time';
   const end = await new Promise(done => {
-    footDown = () => done(performance.now() / 1000 - start);
+    footDown = () => { endedBy = 'button'; done(performance.now() / 1000 - start); };
     tick = setInterval(() => {
       const t = performance.now() / 1000 - start;
       $('clock').textContent = Math.max(0, Math.ceil(total - t));
@@ -91,18 +94,18 @@ async function round(id, task, hint, line, sway) {
     }, 100);
     onSample = s => {
       const p = { t: s.now - start, x: s.x, y: s.y, z: s.z }; samples.push(p);
-      slow = slow ? { x: slow.x + .02 * (p.x - slow.x), y: slow.y + .02 * (p.y - slow.y), z: slow.z + .02 * (p.z - slow.z) } : p;
-      const g = Math.hypot(slow.x, slow.y, slow.z), off = Math.hypot(p.x - slow.x, p.y - slow.y, p.z - slow.z);
+      const { slow, off, hit } = watch(p), g = Math.hypot(slow.x, slow.y, slow.z);
       // iPhone and Android report gravity with opposite signs; slow.y tells which, so the bird leans the way the person does
       lean(-(p.x - slow.x) * Math.sign(slow.y) / g * 57.3, off / g * 57.3);
-      if (p.t > SETTLE) { peak = Math.max(peak, off); if (off > STEP_JOLT) done(p.t); }
+      if (p.t > SETTLE) peak = Math.max(peak, off);
+      if (hit && listening) { endedBy = 'jolt'; done(p.t); }
     };
   });
   clearInterval(tick);
   if (id !== current) return null;
   onSample = null; footDown = null; $('stepped').hidden = true; $('clock').textContent = ''; lean(0, 0);
   beep(520, .3);
-  return { ...scoreRound(samples, end), peak, samples: query.has('debug') ? samples : undefined };
+  return { ...scoreRound(samples, end), peak, samples, endedBy };
 }
 
 let outcome = null;
@@ -113,6 +116,8 @@ async function check() {
   if (id !== current) { lock?.release(); return; }
   $('task').textContent = 'Phone flat on your chest'; $('hint').textContent = 'Both hands, screen facing out.'; $('clock').textContent = '';
   await say('setup');
+  const number = String(Math.floor(1000 + Math.random() * 9000));
+  $('number').textContent = `Check ${number}`;   // stays on screen, so a video of the check can be matched to its recording
   const plan = [['Count up from 1, out loud', 'Lift one foot at the long beep.', 'round1', 1], [`${from}, take away 7, keep going`, 'Out loud. Same leg.', `round2-${from}`, 1.7], ['Count up from 1 again', 'Out loud. Same leg.', 'round3', 1.05]];
   const rounds = [];
   for (const [i, p] of plan.entries()) {
@@ -122,7 +127,7 @@ async function check() {
     if (i < 2) { $('task').textContent = 'Foot down'; $('hint').textContent = 'Rest for a moment.'; await say(r.held < SETTLE + MEASURE - .2 ? 'stepped' : 'rest'); await wait(FAST ? 0 : 2); }
   }
   stopSensor(); lock?.release();
-  outcome = { at: Date.now(), from, rounds, ...compare(...rounds) };
+  outcome = { at: Date.now(), from, number, rounds, ...compare(...rounds) };
   drawResult(); show('result'); say('finish');
 }
 
@@ -153,11 +158,12 @@ function drawResult() {
     stepped: `When you were only counting, you held for ${sec(o.quietHeld)}.`,
     unscored: o.rounds.some(r => r.sway === null && r.held > SETTLE + MEASURE - 1) ? 'The phone sent too little movement data. Close other apps and go again.' : 'At least one round ended early. Rest, stay near the wall and go again.',
   }[o.kind];
-  const top = Math.max(...o.rounds.flatMap(r => r.trace), .5), names = ['Counting', 'Maths', 'Counting again'];
+  const top = Math.max(...o.rounds.flatMap(r => r.trace), .5), names = ROUNDS;
   $('prints').innerHTML = o.rounds.map((r, i) => `<figure class="${i === 1 ? 'maths' : ''}">${print(r.trace, 34 / top)}<figcaption><strong>${r.sway === null ? '' : r.sway.toFixed(1) + '°'}</strong>${names[i]}${r.sway === null ? `, held ${Math.round(r.held)} s` : ''}</figcaption></figure>`).join('');
   $('answers').textContent = `Check your maths: ${[o.from, ...sevens(o.from)].join(', ')}.`;
   $('save').hidden = o.kind === 'unscored';
-  if (query.has('debug')) console.log(JSON.stringify(o.rounds.map(r => ({ held: r.held, sway: r.sway, peak: r.peak }))));
+  $('missed').hidden = !config || !listening || !o.rounds.some(r => r.endedBy === 'time');
+  if (query.has('debug')) console.log(JSON.stringify(o.rounds.map(r => ({ held: r.held, sway: r.sway, peak: r.peak, endedBy: r.endedBy }))));
 }
 
 const KEY = SIM ? 'wobble-sim' : 'wobble';
@@ -168,16 +174,26 @@ function drawRecord() {
 }
 
 /* ---- buttons ---- */
-$('begin').onclick = () => { $('problem').hidden = true; show('safety'); };
+$('begin').onclick = () => { $('problem').hidden = true; show('safety'); askPromise(); };
 $('why').onclick = () => show('about');
 for (const b of document.querySelectorAll('[data-to]')) b.onclick = () => { hush(); home(); };
 $('ready').onclick = async () => {
   const words = $('ready').textContent; $('ready').textContent = 'Checking the sensor';
   $('ready').disabled = true; $('problem').hidden = true;
-  try { const sound = unlock(); await startSensor(); await sound; } catch (e) { stopSensor(); $('problem').textContent = e.message; $('problem').hidden = false; return; }
+  try { const sound = unlock(); await Promise.all([startSensor(), askPromise()]); await sound; } catch (e) { stopSensor(); $('problem').textContent = e.message; $('problem').hidden = false; return; }
   finally { $('ready').disabled = false; $('ready').textContent = words; }
   if (document.body.dataset.screen === 'safety') check(); else stopSensor();
 };
+async function askPromise() {
+  if (!config) return;
+  const stands = await standing(); listening = stands === true;
+  $('ears').hidden = false;
+  $('ears').innerHTML = {
+    true: 'Wobble listens for your foot touching the floor. If it misses one, it owes you money. <a href="court.html">The promise</a>',
+    false: '<strong>Step detection is switched off.</strong> Its promise no longer stands, so tap the button yourself when your foot comes down. <a href="court.html">What happened</a>',
+    null: '<strong>Step detection is off</strong> because Wobble could not check its promise. Tap the button yourself when your foot comes down.',
+  }[stands];
+}
 function halt() { current++; hush(); footDown?.(); footDown = onSample = null; $('stepped').hidden = true; stopSensor(); lean(0, 0); }
 // Hands wrap round the phone during a round. Only a short, deliberate tap counts, not a resting finger.
 let pressed = 0;
@@ -192,6 +208,7 @@ document.addEventListener('visibilitychange', () => {
   $('problem').textContent = 'The check stopped because Wobble left the screen. Start again when you are ready.'; $('problem').hidden = false;
 });
 $('again').onclick = () => { hush(); show('safety'); };
+$('missed').onclick = async () => { hush(); const { fill } = await import('./report.js'); fill(outcome, SIM); show('report'); };
 $('save').onclick = () => {
   const { at, kind, change, noise, base, quietHeld, mathsHeld } = outcome;
   try { localStorage.setItem(KEY, JSON.stringify([...load(), { at, kind, change, noise, base, quietHeld, mathsHeld }])); }

@@ -57,6 +57,7 @@
     </ul>
     <p><strong>Skip this</strong> if you feel dizzy, have fallen recently, or were told not to stand unaided.</p>
     <p>It takes three rounds of 15 seconds. Use the same leg each time.</p>
+    <p id="ears" hidden></p>
     <p id="problem" class="problem" role="alert" hidden></p>
     <div class="foot">
       <button id="ready" class="go">I'm next to a wall</button>
@@ -68,6 +69,7 @@
     <h1 id="task" tabindex="-1" aria-live="polite"></h1>
     <p id="clock" class="clock" aria-hidden="true"></p>
     <p id="hint"></p>
+    <p id="number" class="small"></p>
     <div class="foot">
       <button id="stepped" class="go" hidden>I put my foot down</button>
       <button id="stop" class="text">Stop the check</button>
@@ -83,7 +85,23 @@
     <div class="foot">
       <button id="save" class="go">Save to my record</button>
       <button id="again" class="text">Go again</button>
+      <button id="missed" class="text" hidden>My foot came down and Wobble missed it</button>
       <button class="text" data-to="home">Don't save</button>
+    </div>
+  </section>
+
+  <section id="report" hidden>
+    <h1 tabindex="-1">When did your foot come down?</h1>
+    <fieldset id="which"></fieldset>
+    <div id="chart" class="chart"></div>
+    <label for="mark">Drag to the moment your foot touched the floor: <strong id="second"></strong></label>
+    <input id="mark" type="range" step="0.1">
+    <p id="terms"></p>
+    <label class="agree"><input id="agree" type="checkbox"> <span>Publish this round's 15 seconds of chest movement, my mark, the time and the check number. No name and no location. It can never be taken back.</span></label>
+    <p id="trouble" class="problem" role="alert" hidden></p>
+    <div class="foot">
+      <button id="file" class="go">Send the report</button>
+      <button class="text" data-to="home">Don't send</button>
     </div>
   </section>
 
@@ -98,8 +116,10 @@
     <p>The motion sensor records how much your chest moves. You talk in every round, so talking is not what changes. The maths sits between two counting rounds, and the gap between those two is treated as noise.</p>
     <h2>What it can't tell you</h2>
     <p>Wobble is a hackathon prototype. It has not been validated, does not diagnose anything, does not predict falls or lifespan, and has not been shown to improve balance.</p>
+    <h2>When it gets you wrong</h2>
+    <p>Wobble locks money behind one promise: it notices when your foot touches the floor. If it misses, you can report it, and if it says no you can take it to court. <a href="court.html">See the promise and every report</a></p>
     <h2>Your data</h2>
-    <p>Movement is processed on this phone and never sent anywhere. Saved results stay in this browser.</p>
+    <p>Movement is processed on this phone. It leaves only if you choose to report a mistake, and Wobble asks first. Saved results stay in this browser.</p>
     <button class="text" data-to="home">Back</button>
   </section>
 </main>

@@ -28,7 +28,36 @@ One-leg apps and phone-based dual-task studies already exist. Wobble puts the tw
 
 The logic is in `core.js` and the tests in `core.test.js`.
 
+## When Wobble is wrong, it pays
+
+A health app usually says "for information only" and leaves you with its mistakes. Wobble puts money behind one narrow promise: **if your raised foot touches the floor between second 3 and second 15 and Wobble doesn't notice, it pays you.** The money sits in a contract, `court/src/OwnUp.sol`.
+
+1. On the result screen you mark the moment, agree to publish that round, and send the recording with a small stake.
+2. Wobble's agent (`agent.js`, `review.js`) looks again with a different test, compared with your own movement. It pays, or rejects with a reason, with nobody at a keyboard. No answer within an hour counts as yes.
+3. If it rejects, you can take it to [Kleros](https://kleros.io). Jurors see the chart, both sides' words and any video. The screen shows a check number during every round, so a video can be matched to its recording.
+4. If they side with you, the bond pays the bounty and your court fee, and `live()` turns false. The app asks `live()` before every check, so **step detection goes off for everyone** until a new version puts up a new bond. If it cannot ask and has no earlier answer, detection stays off and the button still works.
+
+Saying yes costs Wobble one bounty. Wrongly saying no costs the bounty, the court fee and the feature.
+
+| Ruling | What the contract does |
+|---|---|
+| 1, Wobble missed it | bounty, stake and court fee to the person, promise struck, detection off |
+| 2, it did not, or it was not shown | stake to Wobble, detection stays on |
+| 0, jurors refuse | stake back to the person, detection stays on |
+
+The contract speaks ERC-792 and ERC-1497, so the court is a constructor argument. `PracticeCourt.sol` stands in for Kleros while testing, and every page then says "Practice run". The tests also file a case with the real Kleros court on a fork of Gnosis.
+
+```
+cd court && forge test                                              # contract
+GNOSIS_RPC=https://rpc.gnosischain.com forge test --match-test fork # against the real court
+cd .. && node --test court/path.test.mjs                            # report, answer, court, ruling, switch-off
+```
+
 ## Limits
+
+- The contract is a hackathon prototype and has not been audited. The first ruling is final.
+- Someone could fake a recording. The stake and the jurors are the defence, and a video helps them.
+- The agent's second look uses thresholds we set by hand.
 
 - Prototype, not validated, not a medical device. It does not diagnose, or predict falls or lifespan.
 - Nobody has shown that using Wobble improves balance.
@@ -39,11 +68,11 @@ The logic is in `core.js` and the tests in `core.test.js`.
 
 ## Privacy
 
-Movement is processed in the browser. No account, no server, no analytics. Saved results stay on the phone.
+Movement is processed in the browser. No account, no analytics. Saved results stay on the phone. A recording leaves only if you report a miss and tick the box, and then one round is public on the chain for good, without a name or location.
 
 ## Run it
 
-No build step and no dependencies.
+No build step. The one dependency, viem, is bundled in `vendor/`. `court/deploy.mjs` puts up the contract and the bond.
 
 ```
 python3 -m http.server 8000

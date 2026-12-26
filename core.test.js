@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreRound, compare, sevens, G } from './core.js';
+import { scoreRound, compare, sevens, jolts, secondLook, pack, unpack, G } from './core.js';
+import { review } from './review.js';
 
 // A body tilting as a slow sine of `deg` degrees, phone held at any fixed angle to the chest.
 function body(deg, { hz = 0.4, seconds = 15, rate = 60, pitch = 0, tremor = 0 } = {}) {
@@ -37,3 +38,25 @@ test('the landing jolt is not scored as sway', () => {
   near(scoreRound(s, 12).sway, scoreRound(body(1), 12).sway, 0.02);
 });
 test('a gap in sensor data gives no sway instead of a guess', () => assert.equal(scoreRound(body(2, { rate: 5 })).sway, null));
+
+// A round where a foot lands softly at `at`: a short bump of `size` m/s2, the way a chest would feel it.
+const landing = (at, size, deg = 1) => body(deg).map(p => ({ ...p, z: p.z + size * Math.exp(-(((p.t - at) / 0.05) ** 2)) }));
+test('a hard landing is caught live', () => { const h = jolts(landing(8, 6)).find(p => p.hit); near(h.t, 8, 0.1); });
+test('swaying alone is not a landing', () => assert.equal(jolts(body(3)).some(p => p.hit), false));
+test('a soft landing slips past the live check and the second look finds it', () => {
+  const s = landing(8, 1.6); assert.equal(jolts(s).some(p => p.hit), false);
+  assert.equal(secondLook(s, 8.4).finding, 'missed'); assert.equal(secondLook(s, 12).finding, 'nothing');
+});
+test('the second look answers a mark that is out of range, already heard, or lost', () => {
+  assert.equal(secondLook(body(1), 1).finding, 'outside'); assert.equal(secondLook(body(1), 20).finding, 'outside');
+  assert.equal(secondLook(landing(8, 6), 8).finding, 'heard');
+  assert.equal(secondLook(body(1).filter(p => p.t < 7 || p.t > 9.5), 8).finding, 'gap');
+});
+const file = (s, extra) => JSON.stringify({ mark: 8, recording: btoa(String.fromCharCode(...pack(s))), ...extra });
+test('a recording survives packing', () => { const s = body(2), b = unpack(pack(s)); assert.equal(b.length, s.length); near(b[500].x, s[500].x, 0.001); near(b[500].t, s[500].t, 0.001); });
+test('the agent admits a real miss and rejects the rest with a reason', () => {
+  assert.equal(review(file(landing(8, 1.6)), true).admit, true);
+  for (const [e, same] of [[file(body(1)), true], [file(landing(8, 1.6)), false], ['not json', true], [file([]), true], ['{}', true], [file(landing(8, 1.6), { simulated: true }), true], ['null', true]]) {
+    const r = review(e, same); assert.equal(r.admit, false); assert.ok(r.reason.length > 20);
+  }
+});

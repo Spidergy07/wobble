@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>When Wobble is wrong, it pays</title>
+<meta name="description" content="Wobble locks money behind its step detection. Report a miss, and take it to court if Wobble says no.">
+<meta name="theme-color" content="#9ccac4">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/familjen.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="court.js"></script>
+</head>
+<body class="court">
+<p id="practice" class="sim" hidden>Practice run: no Kleros jurors, you play the juror</p>
+<main>
+  <section>
+    <h1>When Wobble is wrong, it pays</h1>
+    <p id="state" class="state" role="status">Reading the promise from the chain</p>
+    <p>If your raised foot touches the floor between second 3 and second 15 of a round and Wobble doesn't notice, Wobble owes you money.</p>
+    <dl id="sums" hidden></dl>
+    <h2>How it goes</h2>
+    <ol>
+      <li>You mark the moment your foot came down and hand over that round's recording.</li>
+      <li>Wobble's agent looks again and answers on its own. Yes pays you at once. No answer within an hour counts as yes.</li>
+      <li>If it says no, you can take it to <a href="https://kleros.io">Kleros</a>, where jurors who don't know either side look at the evidence and vote.</li>
+      <li>If they side with you, the locked money pays you and your court fee, and step detection goes off for everyone.</li>
+    </ol>
+    <p><a href="./">Go to Wobble</a></p>
+    <h2 id="heading">Reports</h2>
+    <div id="reports"></div>
+  </section>
+</main>
+</body>
+</html>
