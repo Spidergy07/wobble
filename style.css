@@ -85,3 +85,10 @@ body.has-sim :is(section:not(#home), .first) { padding-top: 3.25rem; }
   body[data-screen=home]:has(#record:not([hidden])) #bird { height: 36dvh; bottom: calc(21dvh + 4rem); }
   body[data-screen=home]:has(#record:not([hidden])) .pond::after { inset-block-start: calc(72% - 4rem); }
 }
+@media (max-width: 52rem) and (max-height: 600px) {
+  body[data-screen=home]:has(#record:not([hidden])) #bird { height: 25dvh; bottom: calc(24dvh + 4rem); }
+}
+@media (max-width: 52rem) and (max-height: 600px) {
+  .clock { font-size: 3.5rem; }
+  body[data-screen=run] #bird { height: 30dvh; bottom: 26dvh; }
+}

@@ -174,7 +174,7 @@ for (const b of document.querySelectorAll('[data-to]')) b.onclick = () => { hush
 $('ready').onclick = async () => {
   const words = $('ready').textContent; $('ready').textContent = 'Checking the sensor';
   $('ready').disabled = true; $('problem').hidden = true;
-  try { const sound = unlock(); await startSensor(); await sound; } catch (e) { $('problem').textContent = e.message; $('problem').hidden = false; return; }
+  try { const sound = unlock(); await startSensor(); await sound; } catch (e) { stopSensor(); $('problem').textContent = e.message; $('problem').hidden = false; return; }
   finally { $('ready').disabled = false; $('ready').textContent = words; }
   if (document.body.dataset.screen === 'safety') check(); else stopSensor();
 };
@@ -199,5 +199,5 @@ $('save').onclick = () => {
   hush(); home();
 };
 
-size(); drawRecord();
+drawRecord(); size();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { type: 'module' }).catch(() => {});

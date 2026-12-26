@@ -1,6 +1,6 @@
 # Wobble
 
-**Can you stand still and think?** Stand on one leg with your phone on your chest, then do it again while doing maths. Wobble shows how much steadiness you lose when your brain is busy.
+**Can you stand still and think?** Stand on one leg with your phone on your chest, then do it again while doing maths. Wobble shows how your steadiness changes when your brain is busy.
 
 Built from zero at ETHChiangmai & Longevity Hackathon 2026, 26 to 27 December, by team Meawsom. There is no earlier version.
 
