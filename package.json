@@ -1,0 +1,1 @@
+{ "name": "wobble", "private": true, "type": "module", "scripts": { "test": "node --test" } }
