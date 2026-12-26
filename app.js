@@ -9,10 +9,13 @@ const SIM = query.has('sim'), FAST = SIM && query.has('fast');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('sim').hidden = !SIM; document.body.classList.toggle('has-sim', SIM);
 
+// The phone's back button returns to the first screen instead of leaving the site.
 function show(id) {
+  if (id !== 'home' && !history.state) history.pushState({ inside: true }, '');
   for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== id;
   document.body.dataset.screen = id;
   if (id === 'home') drawRecord();
+  if (!rings.length) drawWater();
   scrollTo(0, 0);
   $(id).querySelector('h1').focus({ preventScroll: true });
 }
@@ -31,19 +34,20 @@ async function startSensor() {
     }, 16);
     return;
   }
-  if (typeof DeviceMotionEvent === 'undefined') throw Error('This device has no motion sensor. Open Wobble on your phone.');
+  if (typeof DeviceMotionEvent === 'undefined') throw Error('This device has no motion sensor. Open wobble-check.vercel.app on your phone.');
   if (DeviceMotionEvent.requestPermission && await DeviceMotionEvent.requestPermission() !== 'granted')
     throw Error('Wobble needs motion access to feel you sway. Close this tab, open it again, and tap Allow.');
   lastSample = null;
   addEventListener('devicemotion', motion);
   await wait(1.2);
-  if (!lastSample) throw Error('No movement data is arriving. Open Wobble on a phone, in Safari or Chrome.');
+  if (!lastSample) throw Error('No movement data is arriving. Open wobble-check.vercel.app on a phone, in Safari or Chrome.');
 }
 function stopSensor() { removeEventListener('devicemotion', motion); clearInterval(startSensor.timer); startSensor.timer = null; }
 
 /* ---- pond: the bird leans with you, and leaning makes ripples ---- */
-const water = $('water'), pen = water.getContext('2d'); let rings = [], lastRing = 0;
-function size() { const d = Math.min(devicePixelRatio, 2); water.width = innerWidth * d; water.height = innerHeight * d; pen.setTransform(d, 0, 0, d, 0, 0); drawWater(); }
+const water = $('water'), pen = water.getContext('2d'); let rings = [], lastRing = 0, shown = 0;
+const home = () => history.state ? history.back() : show('home');
+function size() { const d = Math.min(devicePixelRatio, 2); water.width = innerWidth * d; water.height = innerHeight * d; pen.setTransform(d, 0, 0, d, 0, 0); if (!rings.length) drawWater(); }
 function ringAt(r, alpha) {
   const b = $('bird').getBoundingClientRect(), x = b.left + b.width * .507, y = b.top + b.height * .955;
   pen.globalAlpha = alpha; pen.strokeStyle = '#fff'; pen.lineWidth = 2.5;
@@ -58,7 +62,8 @@ function drawWater() {
   requestAnimationFrame(drawWater);
 }
 function lean(deg, push) {
-  $('lean').style.transform = `rotate(${Math.max(-24, Math.min(24, deg * (calm ? 1 : 4)))}deg)`;
+  shown += (Math.max(-24, Math.min(24, deg * (calm ? 1 : 4))) - shown) * (push ? .25 : 1);
+  $('lean').style.transform = `rotate(${shown.toFixed(2)}deg)`;
   const now = performance.now();
   if (!calm && push > .35 && now - lastRing > 260) { const idle = !rings.length; lastRing = now; rings.push({ at: now, push }); if (idle) requestAnimationFrame(drawWater); }
 }
@@ -88,8 +93,8 @@ async function round(id, task, hint, line, sway) {
       const p = { t: s.now - start, x: s.x, y: s.y, z: s.z }; samples.push(p);
       slow = slow ? { x: slow.x + .02 * (p.x - slow.x), y: slow.y + .02 * (p.y - slow.y), z: slow.z + .02 * (p.z - slow.z) } : p;
       const g = Math.hypot(slow.x, slow.y, slow.z), off = Math.hypot(p.x - slow.x, p.y - slow.y, p.z - slow.z);
-      const deg = off / g * 57.3;
-      lean(Math.sign(p.x - slow.x) * deg, deg);
+      // iPhone and Android report gravity with opposite signs; slow.y tells which, so the bird leans the way the person does
+      lean(-(p.x - slow.x) * Math.sign(slow.y) / g * 57.3, off / g * 57.3);
       if (p.t > SETTLE) { peak = Math.max(peak, off); if (off > STEP_JOLT) done(p.t); }
     };
   });
@@ -105,6 +110,7 @@ async function check() {
   const id = ++current; show('run');
   let lock; try { lock = await navigator.wakeLock?.request('screen'); } catch { /* the check still works */ }
   const from = STARTS[Math.floor(Math.random() * STARTS.length)];
+  if (id !== current) { lock?.release(); return; }
   $('task').textContent = 'Phone flat on your chest'; $('hint').textContent = 'Both hands, screen facing out.'; $('clock').textContent = '';
   await say('setup');
   const plan = [['Count up from 1, out loud', 'Lift one foot at the long beep.', 'round1', 1], [`${from}, take away 7, keep going`, 'Out loud. Same leg.', `round2-${from}`, 1.7], ['Count up from 1 again', 'Out loud. Same leg.', 'round3', 1.05]];
@@ -137,48 +143,61 @@ function print(trace, scale) {
 function drawResult() {
   const o = outcome;
   $('verdict').textContent = {
-    more: `Maths made you sway ${pct(o.change ?? 0)} more`, less: `You swayed ${pct(o.change ?? 0)} less during maths`,
-    unclear: 'No clear difference today', stepped: `Maths brought your foot down at ${sec(o.mathsHeld)}`, unscored: 'Not enough steady time to compare',
+    more: `You swayed ${pct(o.change ?? 0)} more during maths`, less: `You swayed ${pct(o.change ?? 0)} less during maths`,
+    unclear: 'No clear difference today', stepped: `Your foot came down after ${sec(o.mathsHeld)} of maths`, unscored: 'Not enough steady time to compare',
   }[o.kind];
   $('explain').textContent = {
     more: `A change under ${pct(o.noise ?? 0)} would be your ordinary noise today. This is bigger.`,
-    less: `Some people get steadier when their mind is on something else. A change under ${pct(o.noise ?? 0)} would be your ordinary noise today. This is bigger.`,
+    less: `Some people get steadier when their mind is elsewhere. If your foot touched the floor, go again, because two feet are steadier than one.`,
     unclear: `Maths changed your sway by ${pct(o.change ?? 0)}, which is within your ordinary noise of ${pct(o.noise ?? 0)} today.`,
-    stepped: `Counting, you held for ${sec(o.quietHeld)}.`,
-    unscored: 'At least one counting round ended early. Rest, stay near the wall and go again.',
+    stepped: `When you were only counting, you held for ${sec(o.quietHeld)}.`,
+    unscored: o.rounds.some(r => r.sway === null && r.held > SETTLE + MEASURE - 1) ? 'The phone sent too little movement data. Close other apps and go again.' : 'At least one round ended early. Rest, stay near the wall and go again.',
   }[o.kind];
   const top = Math.max(...o.rounds.flatMap(r => r.trace), .5), names = ['Counting', 'Maths', 'Counting again'];
   $('prints').innerHTML = o.rounds.map((r, i) => `<figure class="${i === 1 ? 'maths' : ''}">${print(r.trace, 34 / top)}<figcaption><strong>${r.sway === null ? '' : r.sway.toFixed(1) + '°'}</strong>${names[i]}${r.sway === null ? `, held ${Math.round(r.held)} s` : ''}</figcaption></figure>`).join('');
-  $('answers').textContent = `Check your maths: ${[o.from, ...sevens(o.from, 7)].join(', ')}.`;
+  $('answers').textContent = `Check your maths: ${[o.from, ...sevens(o.from)].join(', ')}.`;
   $('save').hidden = o.kind === 'unscored';
   if (query.has('debug')) console.log(JSON.stringify(o.rounds.map(r => ({ held: r.held, sway: r.sway, peak: r.peak }))));
 }
 
 const KEY = SIM ? 'wobble-sim' : 'wobble';
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+const load = () => { try { const a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a : []; } catch { return []; } };
 function drawRecord() {
   const all = load(); $('record').hidden = !all.length;
   $('record').innerHTML = all.length ? `<h2>Your record</h2><table>${all.slice(-7).reverse().map(o => `<tr><td>${new Date(o.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</td><td>${label(o)}</td></tr>`).join('')}</table>` : '';
 }
 
 /* ---- buttons ---- */
-$('begin').onclick = () => { $('problem').hidden = $('phone').hidden = true; show('safety'); };
+$('begin').onclick = () => { $('problem').hidden = true; show('safety'); };
 $('why').onclick = () => show('about');
-for (const b of document.querySelectorAll('[data-to]')) b.onclick = () => { hush(); show(b.dataset.to); };
+for (const b of document.querySelectorAll('[data-to]')) b.onclick = () => { hush(); home(); };
 $('ready').onclick = async () => {
+  const words = $('ready').textContent; $('ready').textContent = 'Checking the sensor';
   $('ready').disabled = true; $('problem').hidden = true;
-  try { const sound = unlock(); await startSensor(); await sound; } catch (e) { $('problem').textContent = e.message; $('problem').hidden = false; $('phone').hidden = matchMedia('(pointer: coarse)').matches; $('ready').disabled = false; return; }
-  $('ready').disabled = false; check();
+  try { const sound = unlock(); await startSensor(); await sound; } catch (e) { $('problem').textContent = e.message; $('problem').hidden = false; return; }
+  finally { $('ready').disabled = false; $('ready').textContent = words; }
+  if (document.body.dataset.screen === 'safety') check(); else stopSensor();
 };
-$('stepped').onclick = () => footDown?.();
-$('stop').onclick = () => { current++; hush(); footDown?.(); $('stepped').hidden = true; onSample = null; stopSensor(); lean(0, 0); show('home'); };
+function halt() { current++; hush(); footDown?.(); footDown = onSample = null; $('stepped').hidden = true; stopSensor(); lean(0, 0); }
+// Hands wrap round the phone during a round. Only a short, deliberate tap counts, not a resting finger.
+let pressed = 0;
+$('run').addEventListener('pointerdown', () => { pressed = performance.now(); });
+const tap = act => e => { if (e.detail === 0 || performance.now() - pressed < 600) act(); };
+$('stepped').onclick = tap(() => footDown?.());
+$('stop').onclick = tap(() => { halt(); home(); });
+addEventListener('popstate', () => { halt(); show('home'); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden || document.body.dataset.screen !== 'run') return;
+  halt(); show('safety');
+  $('problem').textContent = 'The check stopped because Wobble left the screen. Start again when you are ready.'; $('problem').hidden = false;
+});
 $('again').onclick = () => { hush(); show('safety'); };
 $('save').onclick = () => {
   const { at, kind, change, noise, base, quietHeld, mathsHeld } = outcome;
   try { localStorage.setItem(KEY, JSON.stringify([...load(), { at, kind, change, noise, base, quietHeld, mathsHeld }])); }
   catch { $('explain').textContent = 'This browser is not letting Wobble save. Private mode does that.'; return; }
-  hush(); show('home');
+  hush(); home();
 };
 
 size(); drawRecord();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { type: 'module' });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { type: 'module' }).catch(() => {});

@@ -30,3 +30,10 @@ test('under ten percent is never clear', () => assert.equal(compare(R(1), R(1.09
 test('stepping down only during maths is reported as time', () => assert.equal(compare(R(1), R(null, 6), R(1)).kind, 'stepped'));
 test('a failed quiet round gives no comparison', () => assert.equal(compare(R(null, 5), R(1), R(1)).kind, 'unscored'));
 test('sevens', () => assert.deepEqual(sevens(93, 3), [86, 79, 72]));
+test('stepping down in maths is reported even when enough was scored', () => assert.equal(compare(R(1), R(1.05, 10), R(1)).kind, 'stepped'));
+test('stepping down later in maths than in counting is not blamed on maths', () => assert.notEqual(compare(R(1, 9), R(1.5, 12), R(1, 9)).kind, 'stepped'));
+test('the landing jolt is not scored as sway', () => {
+  const s = body(1).map(p => p.t > 11.8 ? { ...p, x: p.x + 6 } : p);
+  near(scoreRound(s, 12).sway, scoreRound(body(1), 12).sway, 0.02);
+});
+test('a gap in sensor data gives no sway instead of a guess', () => assert.equal(scoreRound(body(2, { rate: 5 })).sway, null));

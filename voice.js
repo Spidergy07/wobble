@@ -1,8 +1,9 @@
 import { LINES } from './lines.js';
-let ctx; const clips = new Map();
+let ctx, playing = null, talking = null; const clips = new Map();
 
-// Call inside a tap: phones only allow sound after one.
-export async function unlock() {
+// Call inside a tap: phones only allow sound after one. Gives up waiting after 4 s so bad Wi-Fi can't hold the check.
+export const unlock = () => Promise.race([open().catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
+async function open() {
   ctx ??= new (window.AudioContext || window.webkitAudioContext)();
   if (window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(''));
   if (navigator.audioSession) navigator.audioSession.type = 'playback';   // iPhone: play even with the silent switch on
@@ -17,18 +18,18 @@ export async function unlock() {
 }
 
 export function hush() { window.speechSynthesis?.cancel(); playing?.stop(); playing = null; }
-let playing = null;
 
 export function say(id) {
   const text = LINES[id];
   return new Promise(done => {
-    const guard = setTimeout(done, 2500 + text.length * 90);   // never let a stuck voice stop the check
+    const guard = setTimeout(done, clips.has(id) ? clips.get(id).duration * 1000 + 1000 : 2500 + text.length * 90);   // never let a stuck voice stop the check
     const end = () => { clearTimeout(guard); done(); };
     if (clips.has(id)) {
       playing = ctx.createBufferSource(); playing.buffer = clips.get(id);
       playing.connect(ctx.destination); playing.onended = end; playing.start();
     } else if (window.speechSynthesis) {
       const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.95; u.onend = u.onerror = end;
+      talking = u;   // Chrome drops the end event if the utterance is garbage collected
       speechSynthesis.speak(u);
     } else end();
   });

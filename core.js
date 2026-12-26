@@ -6,6 +6,8 @@ export const MIN_SCORED = 5;  // fewer scored seconds than this and sway is not 
 export const FLOOR = 0.10;    // differences under 10% are never called clear
 export const STEP_JOLT = 2.5; // m/s2. shortcut: hand-set, tune once real step-downs are recorded
 
+const LANDING = 0.75;         // seconds dropped before a foot came down, so the landing is not scored as sway
+
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const len = a => Math.sqrt(dot(a, a));
 
@@ -26,7 +28,7 @@ export function lowpass(samples, hz = 3) {
 // samples: [{t seconds from beep, x, y, z in m/s2 including gravity}], end: when the foot came down or time ran out.
 // Returns sway as RMS tilt in degrees, plus the trace used to draw the water print.
 export function scoreRound(samples, end = SETTLE + MEASURE) {
-  const s = lowpass(samples).filter(p => p.t >= SETTLE && p.t <= end);
+  const s = lowpass(samples).filter(p => p.t >= SETTLE && p.t <= (end < SETTLE + MEASURE ? end - LANDING : end));
   const held = Math.max(0, Math.min(end, SETTLE + MEASURE));
   const scored = s.length > 1 ? s.at(-1).t - s[0].t : 0;
   if (scored < MIN_SCORED || s.length < 20 * MIN_SCORED) return { held, scored, sway: null, trace: [] };
@@ -43,9 +45,8 @@ export function scoreRound(samples, end = SETTLE + MEASURE) {
 // Quiet, maths, quiet. The gap between the two quiet rounds is this person's own noise today.
 export function compare(quiet1, maths, quiet2) {
   const quietHeld = (quiet1.held + quiet2.held) / 2;
-  if ([quiet1, maths, quiet2].some(r => r.sway === null)) {
-    return { kind: maths.held < Math.min(quiet1.held, quiet2.held) - 1 ? 'stepped' : 'unscored', quietHeld, mathsHeld: maths.held };
-  }
+  if (maths.held < Math.min(quiet1.held, quiet2.held) - 1) return { kind: 'stepped', quietHeld, mathsHeld: maths.held };
+  if ([quiet1, maths, quiet2].some(r => r.sway === null)) return { kind: 'unscored', quietHeld, mathsHeld: maths.held };
   const base = (quiet1.sway + quiet2.sway) / 2;
   const change = maths.sway / base - 1;
   const noise = Math.max(FLOOR, Math.abs(quiet1.sway - quiet2.sway) / base);

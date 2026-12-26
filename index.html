@@ -36,11 +36,14 @@
 
 <main>
   <section id="home">
+    <div class="first">
     <h1 tabindex="-1">Can you stand still and think?</h1>
     <p>Stand on one leg. Then do it again while doing maths. Wobble measures how much steadiness you lose when your brain is busy.</p>
     <div class="foot">
       <button id="begin" class="go">Start the check</button>
       <button id="why" class="text">Why one leg?</button>
+    </div>
+    <figure class="phone"><img src="qr.svg" width="140" height="140" alt="QR code for wobble-check.vercel.app"><figcaption>Wobble needs a phone. Scan to open it, or <a href="?sim=1">watch it with a simulated sensor</a>.</figcaption></figure>
     </div>
     <div id="record" hidden></div>
   </section>
@@ -55,7 +58,6 @@
     <p><strong>Skip this</strong> if you feel dizzy, have fallen recently, or were told not to stand unaided.</p>
     <p>It takes three rounds of 15 seconds. Use the same leg each time.</p>
     <p id="problem" class="problem" role="alert" hidden></p>
-    <figure id="phone" class="phone" hidden><img src="qr.svg" width="164" height="164" alt="QR code that opens Wobble on a phone"><figcaption>Scan this with your phone camera.</figcaption></figure>
     <div class="foot">
       <button id="ready" class="go">I'm next to a wall</button>
       <button class="text" data-to="home">Back</button>
@@ -76,7 +78,7 @@
     <h1 id="verdict" tabindex="-1"></h1>
     <p id="explain"></p>
     <div id="prints" class="prints"></div>
-    <p class="small">Each shape is one round of your real movement. Small is steady. Big and ragged is not.</p>
+    <p class="small">Each shape is one round of movement. Small is steady. Big and ragged is not.</p>
     <p id="answers" class="small"></p>
     <div class="foot">
       <button id="save" class="go">Save to my record</button>
@@ -87,13 +89,13 @@
 
   <section id="about" hidden>
     <h1 tabindex="-1">Why one leg?</h1>
-    <h2>Balance fades early</h2>
-    <p>In a Mayo Clinic study of 40 healthy people over 50, standing on one leg declined faster with age than grip, knee strength or walking. <a href="https://www.eurekalert.org/news-releases/1062428">Study summary</a></p>
+    <h2>Balance shows age</h2>
+    <p>In a Mayo Clinic study of 40 healthy people over 50, time on one leg dropped more per decade of age than grip or knee strength. <a href="https://doi.org/10.1371/journal.pone.0310764">Rezaei and others, 2024</a></p>
     <p>In 1,702 people aged 51 to 75, those who could not hold one leg for 10 seconds had a higher risk of dying over the next seven years (hazard ratio 1.84). That is a link, not a cause. <a href="https://doi.org/10.1136/bjsports-2021-105360">Araujo and others, 2022</a></p>
     <h2>Why add maths?</h2>
     <p>Real life rarely lets you just stand. You reach, talk and think at the same time. Wobble compares you with yourself, busy and not busy.</p>
     <h2>How it measures</h2>
-    <p>The motion sensor records how far your chest tilts. You talk in every round, so talking is not what changes. The maths sits between two counting rounds, and the gap between those two is treated as noise.</p>
+    <p>The motion sensor records how much your chest moves. You talk in every round, so talking is not what changes. The maths sits between two counting rounds, and the gap between those two is treated as noise.</p>
     <h2>What it can't tell you</h2>
     <p>Wobble is a hackathon prototype. It has not been validated, does not diagnose anything, does not predict falls or lifespan, and has not been shown to improve balance.</p>
     <h2>Your data</h2>
