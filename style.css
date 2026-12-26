@@ -102,7 +102,7 @@ input { accent-color: var(--ink); }
 [type=radio], [type=checkbox] { width: 1.5rem; height: 1.5rem; flex: none; }
 [type=range] { width: 80%; margin: 0 0 0 20%; height: 2.75rem; touch-action: pan-y; }
 .agree { display: flex; gap: .75rem; align-items: start; }
-.chart svg { display: block; width: 100%; overflow: visible; }
+.chart svg { display: block; width: 100%; max-width: 30rem; overflow: visible; }
 .chart text { font-size: 13px; fill: var(--ink); }
 .chart .near { fill: var(--white); opacity: .45; }
 .chart .base { stroke: var(--deep); }
