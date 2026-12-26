@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wobble: can you stand still and think?</title>
+<meta name="description" content="Stand on one leg, then do it again while doing maths. Wobble shows how much steadiness you lose when your brain is busy.">
+<meta name="theme-color" content="#9ccac4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/familjen.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-screen="home">
+<p id="sim" class="sim" hidden>Simulated sensor, not a real person</p>
+
+<div class="pond" aria-hidden="true">
+  <canvas id="water"></canvas>
+  <svg id="bird" viewBox="0 0 300 450">
+    <g id="lean">
+      <path class="leg" d="M163 268 L157 348 L152 428"/>
+      <path class="leg" d="M182 268 L207 322 L166 338"/>
+      <path class="toe" d="M152 428 L124 433 M152 428 L176 434 M166 338 L160 352 M166 338 L174 352"/>
+      <path class="white" d="M98 206 C112 176 160 168 204 192 C240 212 268 246 290 292 C262 282 240 284 222 290 C170 298 116 280 100 244 C94 230 93 216 98 206Z"/>
+      <path class="neck" d="M112 226 C74 204 76 166 106 142 C134 120 138 88 112 72"/>
+      <path class="white" d="M128 68 C126 50 98 48 86 62 L84 72 C96 85 124 86 128 68Z"/>
+      <path class="beak" d="M90 61 L22 75 L88 76Z"/>
+      <path class="line" d="M136 208 C176 204 220 226 262 274 M142 228 C176 228 206 242 236 272"/>
+      <path class="plume" d="M122 60 C140 58 152 66 160 80"/>
+      <circle class="eye" cx="97" cy="66" r="3.2"/>
+    </g>
+  </svg>
+</div>
+
+<main>
+  <section id="home">
+    <h1 tabindex="-1">Can you stand still and think?</h1>
+    <p>Stand on one leg. Then do it again while doing maths. Wobble measures how much steadiness you lose when your brain is busy.</p>
+    <div class="foot">
+      <button id="begin" class="go">Start the check</button>
+      <button id="why" class="text">Why one leg?</button>
+    </div>
+    <div id="record" hidden></div>
+  </section>
+
+  <section id="safety" hidden>
+    <h1 tabindex="-1">Before you lift a foot</h1>
+    <ul>
+      <li>Stand beside a wall or counter you can grab.</li>
+      <li>Flat shoes or bare feet, eyes open.</li>
+      <li>Put your foot down whenever you need to. That is a result too.</li>
+    </ul>
+    <p><strong>Skip this</strong> if you feel dizzy, have fallen recently, or were told not to stand unaided.</p>
+    <p>It takes three rounds of 15 seconds. Use the same leg each time.</p>
+    <p id="problem" class="problem" role="alert" hidden></p>
+    <figure id="phone" class="phone" hidden><img src="qr.svg" width="164" height="164" alt="QR code that opens Wobble on a phone"><figcaption>Scan this with your phone camera.</figcaption></figure>
+    <div class="foot">
+      <button id="ready" class="go">I'm next to a wall</button>
+      <button class="text" data-to="home">Back</button>
+    </div>
+  </section>
+
+  <section id="run" hidden>
+    <h1 id="task" tabindex="-1" aria-live="polite"></h1>
+    <p id="clock" class="clock" aria-hidden="true"></p>
+    <p id="hint"></p>
+    <div class="foot">
+      <button id="stepped" class="go" hidden>I put my foot down</button>
+      <button id="stop" class="text">Stop the check</button>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <h1 id="verdict" tabindex="-1"></h1>
+    <p id="explain"></p>
+    <div id="prints" class="prints"></div>
+    <p class="small">Each shape is one round of your real movement. Small is steady. Big and ragged is not.</p>
+    <p id="answers" class="small"></p>
+    <div class="foot">
+      <button id="save" class="go">Save to my record</button>
+      <button id="again" class="text">Go again</button>
+      <button class="text" data-to="home">Don't save</button>
+    </div>
+  </section>
+
+  <section id="about" hidden>
+    <h1 tabindex="-1">Why one leg?</h1>
+    <h2>Balance fades early</h2>
+    <p>In a Mayo Clinic study of 40 healthy people over 50, standing on one leg declined faster with age than grip, knee strength or walking. <a href="https://www.eurekalert.org/news-releases/1062428">Study summary</a></p>
+    <p>In 1,702 people aged 51 to 75, those who could not hold one leg for 10 seconds had a higher risk of dying over the next seven years (hazard ratio 1.84). That is a link, not a cause. <a href="https://doi.org/10.1136/bjsports-2021-105360">Araujo and others, 2022</a></p>
+    <h2>Why add maths?</h2>
+    <p>Real life rarely lets you just stand. You reach, talk and think at the same time. Wobble compares you with yourself, busy and not busy.</p>
+    <h2>How it measures</h2>
+    <p>The motion sensor records how far your chest tilts. You talk in every round, so talking is not what changes. The maths sits between two counting rounds, and the gap between those two is treated as noise.</p>
+    <h2>What it can't tell you</h2>
+    <p>Wobble is a hackathon prototype. It has not been validated, does not diagnose anything, does not predict falls or lifespan, and has not been shown to improve balance.</p>
+    <h2>Your data</h2>
+    <p>Movement is processed on this phone and never sent anywhere. Saved results stay in this browser.</p>
+    <button class="text" data-to="home">Back</button>
+  </section>
+</main>
+</body>
+</html>
