@@ -124,3 +124,29 @@ h4 { font-size: 1.125rem; line-height: 1.4; }
 textarea { font: inherit; color: inherit; width: 100%; border: 2px solid var(--ink); border-radius: .5rem; background: var(--white); padding: .6rem .75rem; margin-top: .25rem; }
 button:disabled { opacity: .6; cursor: default; }
 @media (min-width: 52rem) { .court section { justify-content: start; padding-top: 4rem; } .court .go { justify-self: start; } }
+
+/* The simulation: one yellow bar to switch wallets and skip time */
+.bar { position: sticky; top: 0; z-index: 3; background: var(--beak); display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; font-size: 1rem; padding: max(.4rem, env(safe-area-inset-top)) 1.25rem .4rem; }
+.bar label { display: flex; align-items: center; gap: .5rem; }
+.bar select { font: inherit; font-weight: 700; color: inherit; background: var(--white); border: 0; border-radius: .5rem; min-height: 2.75rem; padding: 0 .5rem; max-width: 100%; }
+.skip { display: flex; align-items: center; gap: .5rem; }
+.skip button { background: var(--ink); color: var(--white); font-weight: 700; min-height: 2.75rem; padding: 0 .75rem; border-radius: .5rem; }
+#clock { font-weight: 700; font-variant-numeric: tabular-nums; }
+.play main { display: grid; gap: 2.5rem; padding: 1.5rem 1.25rem 3rem; }
+.play main > * { display: grid; gap: 1rem; align-content: start; min-width: 0; max-width: 36rem; }
+.play h2 { margin-top: .75rem; }
+.play aside h2:first-child { margin-top: 0; }
+.play .problem { position: sticky; top: 8.5rem; z-index: 2; }
+#reports:empty { display: none; }
+#moves { display: grid; gap: .75rem; }
+.play .go { padding: 0 1.5rem; }
+.play .said .text { justify-self: start; }
+.now { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .25em; }
+#log { padding-left: 0; list-style: none; display: grid; gap: .5rem; max-height: 22rem; overflow-y: auto; }
+#again { justify-self: start; }
+@media (max-width: 52rem) { .bar { gap: .25rem .75rem; } .bar strong { order: -2; } #clock { order: -1; margin-left: auto; } }
+@media (min-width: 52rem) {
+  .play main { grid-template-columns: minmax(0, 36rem) minmax(0, 24rem); gap: 5vw; padding: 2.5rem 6vw; }
+  .play .go { justify-self: start; }
+  .play .problem { top: 4.5rem; }
+}

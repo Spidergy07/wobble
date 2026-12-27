@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Take Wobble to court with play money</title>
+<meta name="description" content="A simulation of Wobble's promise: switch wallets, skip time, and see who gets paid.">
+<meta name="theme-color" content="#ffc21a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/familjen.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="play.js"></script>
+</head>
+<body class="play">
+<div class="bar">
+  <strong>Simulation, play money</strong>
+  <label>Act as <select id="who"></select></label>
+  <span class="skip" role="group" aria-label="Skip time">Skip <button data-skip="15">15 min</button><button data-skip="60">1 hour</button><button data-skip="1440">1 day</button></span>
+  <span id="clock" role="status"></span>
+</div>
+<main>
+  <div>
+    <h1>Take Wobble to court</h1>
+    <p>Wobble promises to notice when your raised foot touches the floor. Ann's foot came down and Wobble missed it. Play every side.</p>
+    <p id="state" class="state" role="status"></p>
+    <p id="problem" class="problem" role="alert" hidden></p>
+    <div id="reports"></div>
+    <h2 id="can"></h2>
+    <div id="moves"></div>
+  </div>
+  <aside>
+    <h2>The bond</h2>
+    <dl id="bond"></dl>
+    <h2>Wallets</h2>
+    <dl id="wallets"></dl>
+    <h2>What happened</h2>
+    <ol id="log"></ol>
+    <button id="again" class="text">Start over</button>
+    <p class="small">Same rules and amounts as <a href="https://gnosisscan.io/address/0xfdc0dbcf9241cade5da6a8f835843137354f9982">the live contract on Gnosis</a>. Nothing here touches the chain. On the live one, Wobble's agent answers on its own and real Kleros jurors take days, not three clicks. <a href="court.html">See the live promise</a></p>
+  </aside>
+</main>
+</body>
+</html>
