@@ -19,25 +19,24 @@
   <span id="clock" role="status"></span>
 </div>
 <main>
-  <div>
+  <header>
     <h1>Take Wobble to court</h1>
-    <p>Wobble promises to notice when your raised foot touches the floor. Ann's foot came down and Wobble missed it. Play every side.</p>
     <p id="state" class="state" role="status"></p>
-    <p id="problem" class="problem" role="alert" hidden></p>
-    <div id="reports"></div>
-    <h2 id="can"></h2>
-    <div id="moves"></div>
+  </header>
+  <div id="scene" role="group" aria-label="Pick a wallet to act as"></div>
+  <div class="desk">
+    <div>
+      <p id="problem" class="problem" role="alert" hidden></p>
+      <div id="reports"></div>
+      <details id="more"><summary id="can"></summary><div id="moves"></div></details>
+    </div>
+    <aside>
+      <h2>What happened</h2>
+      <ol id="log"></ol>
+      <button id="again" class="text">Start over</button>
+      <p class="small">Same rules and amounts as <a href="https://gnosisscan.io/address/0xfdc0dbcf9241cade5da6a8f835843137354f9982">the live contract on Gnosis</a>. Nothing here touches the chain. On the live one, Wobble's agent answers on its own and real Kleros jurors take days, not three clicks. <a href="court.html">See the live promise</a></p>
+    </aside>
   </div>
-  <aside>
-    <h2>The bond</h2>
-    <dl id="bond"></dl>
-    <h2>Wallets</h2>
-    <dl id="wallets"></dl>
-    <h2>What happened</h2>
-    <ol id="log"></ol>
-    <button id="again" class="text">Start over</button>
-    <p class="small">Same rules and amounts as <a href="https://gnosisscan.io/address/0xfdc0dbcf9241cade5da6a8f835843137354f9982">the live contract on Gnosis</a>. Nothing here touches the chain. On the live one, Wobble's agent answers on its own and real Kleros jurors take days, not three clicks. <a href="court.html">See the live promise</a></p>
-  </aside>
 </main>
 </body>
 </html>

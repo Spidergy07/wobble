@@ -2,6 +2,7 @@
 import { config } from './chain.js';
 import { unpack } from './core.js';
 import { chart } from './chart.js';
+import { egret } from './egret.js';
 import { open, pocket, money, ring, chainOf } from './ledger.js';
 
 const $ = id => document.getElementById(id);
@@ -79,6 +80,9 @@ async function draw() {
     const typed = new Map([...document.querySelectorAll('textarea')].map(t => [t.id, t.value]));
     $('state').textContent = live ? 'The promise stands. Step detection is on.' : promise.struck ? 'The court found that Wobble missed a step. Step detection is off for everyone, until a new version puts up new money.' : promise.retiredAt ? 'Wobble withdrew this promise. Step detection is off.' : 'The locked money no longer covers a mistake. Step detection is off.';
     $('state').classList.toggle('off', !live);
+    const need = Number(promise.bounty + file.fee), share = v => Number(v) / need;
+    $('stand').innerHTML = egret(share(promise.bond), share(promise.locked), live);   // egret() only ever draws numbers
+    $('stand').append(el('figcaption', {}, `${money(promise.bond)} locked on ${chainOf(config.chain).name}`)); $('stand').hidden = false;
     $('sums').replaceChildren(...[['Locked behind the promise', promise.bond], ['Paid for each miss', promise.bounty], ['You put down', promise.stake]].map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, money(v))))); $('sums').hidden = false;
     $('reports').replaceChildren(...reports.length ? reports.map(r => article(r, file)) : [el('p', {}, 'None yet. Do a check, and if Wobble misses your foot, report it from the result screen.')]);
     for (const t of document.querySelectorAll('textarea')) t.value = typed.get(t.id) ?? '';

@@ -125,28 +125,75 @@ textarea { font: inherit; color: inherit; width: 100%; border: 2px solid var(--i
 button:disabled { opacity: .6; cursor: default; }
 @media (min-width: 52rem) { .court section { justify-content: start; padding-top: 4rem; } .court .go { justify-self: start; } }
 
-/* The simulation: one yellow bar to switch wallets and skip time */
-.bar { position: sticky; top: 0; z-index: 3; background: var(--beak); display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; font-size: 1rem; padding: max(.4rem, env(safe-area-inset-top)) 1.25rem .4rem; }
-.bar label { display: flex; align-items: center; gap: .5rem; }
+/* The court page: the bird on the locked money, at the side on wide screens */
+.court::before { content: ""; position: fixed; right: 3vw; bottom: 3dvh; width: 36vw; height: 26dvh; border-radius: 50%; background: var(--deep); z-index: -1; }
+#stand { display: grid; justify-items: center; gap: .5rem; justify-self: start; align-self: start; }
+#stand svg { display: block; height: 13rem; overflow: visible; }
+#stand figcaption { font-weight: 700; }
+@media (max-width: 52rem) { .court::before { display: none; } }
+@media (min-width: 52rem) {
+  #stand { position: fixed; right: 9vw; bottom: 7dvh; }
+  #stand svg { height: 68dvh; }
+  #stand figcaption { font-size: 1.5rem; }
+}
+
+/* The simulation: one yellow bar to switch wallets and skip time, and a pond where everyone in the case stands */
+.play .bar { position: sticky; top: 0; z-index: 3; background: var(--beak); display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; font-size: 1rem; padding: max(.4rem, env(safe-area-inset-top)) 1.25rem .4rem; }
+.bar label, .skip { display: flex; align-items: center; gap: .5rem; }
 .bar select { font: inherit; font-weight: 700; color: inherit; background: var(--white); border: 0; border-radius: .5rem; min-height: 2.75rem; padding: 0 .5rem; max-width: 100%; }
-.skip { display: flex; align-items: center; gap: .5rem; }
 .skip button { background: var(--ink); color: var(--white); font-weight: 700; min-height: 2.75rem; padding: 0 .75rem; border-radius: .5rem; }
 #clock { font-weight: 700; font-variant-numeric: tabular-nums; }
-.play main { display: grid; gap: 2.5rem; padding: 1.5rem 1.25rem 3rem; }
-.play main > * { display: grid; gap: 1rem; align-content: start; min-width: 0; max-width: 36rem; }
-.play h2 { margin-top: .75rem; }
-.play aside h2:first-child { margin-top: 0; }
+.play header { display: grid; gap: .75rem; padding: 1.25rem 1.25rem 0; }
+.play h1 { font-size: clamp(2.25rem, 4.4vw, 3.5rem); }
+.play .state { font-size: 1.25rem; max-width: 26rem; }
+
+#scene { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; padding: .5rem .75rem 1rem; background: linear-gradient(transparent 0 30%, var(--deep) 30%); }
+.who { display: grid; justify-items: center; align-content: end; gap: .25rem; padding: 0; line-height: 1.2; font-size: 1rem; }
+.who svg { display: block; height: 7.5rem; overflow: visible; }
+.who.agent svg { height: 12rem; }
+.who .name { font-weight: 700; padding: .25rem .6rem; border-radius: .5rem; }
+.who[aria-pressed=true] .name { background: var(--beak); }
+.who:hover .name { text-decoration: underline; text-underline-offset: .2em; }
+.who .sum { font-variant-numeric: tabular-nums; min-height: 1.2em; }
+.who .change { display: inline-block; font-weight: 700; background: var(--white); border-radius: .4rem; padding: 0 .35rem; margin-left: .35rem; }
+.who .down { color: var(--splash); }
+.limb { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.robe { fill: var(--ink); }
+.skin1 { fill: #e9b78f; } .skin2 { fill: #8f5a38; } .skin3 { fill: #c68a5c; }
+.coin { fill: var(--beak); stroke: var(--ink); stroke-width: 1.5; }
+.coin.held { fill: var(--white); }
+.paddle rect { fill: var(--white); } .paddle.yes rect { fill: var(--beak); }
+.paddle path { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+.paddle text { font-size: 19px; font-weight: 700; text-anchor: middle; fill: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .paddle { animation: raise .35s cubic-bezier(.16,1,.3,1); }
+  .change { animation: raise .35s cubic-bezier(.16,1,.3,1); }
+  @keyframes raise { from { transform: translateY(1rem); opacity: 0; } }
+}
+
+.desk { display: grid; gap: 2.5rem; padding: 1.5rem 1.25rem 3rem; }
+.desk > * { display: grid; gap: 1.25rem; align-content: start; min-width: 0; max-width: 40rem; }
+.desk aside { gap: .75rem; }
+.desk h2 { margin-top: 0; }
 .play .problem { position: sticky; top: 8.5rem; z-index: 2; }
 #reports:empty { display: none; }
-#moves { display: grid; gap: .75rem; }
+.steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; font-size: 1rem; line-height: 1.2; }
+.steps li { border-top: 5px solid var(--deep); padding-top: .35rem; }
+.steps .done { border-color: var(--ink); }
+.steps [aria-current] { border-color: var(--beak); font-weight: 700; }
+.votes.row { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; }
 .play .go { padding: 0 1.5rem; }
-.play .said .text { justify-self: start; }
-.now { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .25em; }
-#log { padding-left: 0; list-style: none; display: grid; gap: .5rem; max-height: 22rem; overflow-y: auto; }
+.play .text { padding: 0; }
+#more summary { cursor: pointer; font-weight: 700; min-height: 2.75rem; display: flex; align-items: center; text-decoration: underline; text-underline-offset: .2em; }
+#more[open].idle summary { text-decoration: none; pointer-events: none; font-size: 1.25rem; }
+#moves { display: grid; gap: .75rem; }
+#log { padding-left: 0; list-style: none; display: grid; gap: .5rem; max-height: 14rem; overflow-y: auto; }
+#log li:first-child { font-weight: 700; }
 #again { justify-self: start; }
-@media (max-width: 52rem) { .bar { gap: .25rem .75rem; } .bar strong { order: -2; } #clock { order: -1; margin-left: auto; } }
+@media (max-width: 52rem) { .bar { gap: .25rem .75rem; } .bar strong { order: -2; } #clock { order: -1; margin-left: auto; } .votes.row .go { width: 100%; } }
 @media (min-width: 52rem) {
-  .play main { grid-template-columns: minmax(0, 36rem) minmax(0, 24rem); gap: 5vw; padding: 2.5rem 6vw; }
-  .play .go { justify-self: start; }
+  .play header { display: flex; justify-content: space-between; align-items: end; gap: 3rem; padding: 1.5rem 6vw 0; }
+  #scene { grid-template-columns: 1fr 1fr 1.6fr 1fr 1fr 1fr; padding: 0 5vw 1rem; }
+  .desk { grid-template-columns: minmax(0, 40rem) minmax(0, 24rem); justify-content: space-between; padding: 1.75rem 6vw 3rem; }
   .play .problem { top: 4.5rem; }
 }
